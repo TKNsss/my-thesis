@@ -299,12 +299,14 @@ Each phase ends with a checkpoint that produces something you can show the super
 - ✅ Checkpoint: first rows of the comparison table
 
 ### Phase 4: CNN-LSTM (+ LSTM ablation)
-- [ ] `features/sequences.py`, `training/trainer.py`, `models/cnn_lstm.py`, `models/lstm.py`
-- [ ] small hyper-parameter and optimizer comparison on val
-- ✅ Checkpoint: CNN-LSTM vs XGBoost vs baselines on test
+- [x] `features/sequences.py`, `training/trainer.py`, `models/cnn_lstm.py`, `models/lstm.py`
+- [x] optimizer comparison script (`scripts/compare_optimizers.py`)
+- ✅ Checkpoint: CNN-LSTM vs XGBoost vs baselines on test (CNN-LSTM test MAE 1.516 vs XGBoost 1.554)
+- Note: trained on CPU (~1 min/epoch) because the NVIDIA driver only supports CUDA 11.2; updating the driver enables the GPU build
 
 ### Phase 5: Hybrid
-- [ ] H1 weighted ensemble, H2 residual stacking with the out-of-sample protocol
+- [x] H1 weighted ensemble, H2 residual stacking with the out-of-sample protocol
+- Result: H2 (residual objective = absolute error, chosen on the May hold-out week) test MAE 1.491 / RMSE 2.100 — best model; H1 1.513
 - ✅ Checkpoint: complete comparison table + breakdowns + figures
 
 ### Phase 6: Web application
