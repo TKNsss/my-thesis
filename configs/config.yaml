@@ -1,0 +1,87 @@
+# Central configuration for the whole pipeline.
+# All paths are relative to the project root.
+
+seed: 42
+
+paths:
+  raw_csv: data/raw/NYC.csv
+  interim_dir: data/interim
+  processed_dir: data/processed
+  artifacts_dir: artifacts
+
+cleaning:
+  nyc_bbox: {lat_min: 40.5, lat_max: 41.0, lon_min: -74.3, lon_max: -73.7}
+  duration_s: {min: 30, max: 7200}
+  distance_m_min: 10
+  passenger_count: {min: 1, max: 6}
+  speed_kmh: {min: 1, max: 160}
+  upper_quantile: 0.995        # trim duration / distance / speed above this quantile
+
+grid:
+  # Manhattan-centred box: holds ~93% of trips (see RESTRUCTURE_PLAN.md §3)
+  lat_min: 40.70
+  lat_max: 40.82
+  lon_min: -74.02
+  lon_max: -73.93
+  rows: 10                     # along latitude (row 0 = south)
+  cols: 10                     # along longitude (col 0 = west)
+  active_min_mean: 1.0         # a cell is "active" if mean pickups/slot on train >= this
+
+time:
+  slot_minutes: 30
+  start: "2016-01-01"
+  end: "2016-07-01"            # exclusive
+
+split:
+  train_end: "2016-05-01"      # train: [start, train_end)
+  val_end: "2016-06-01"        # val:   [train_end, val_end), test: [val_end, end)
+
+special_days:                  # flagged as "special" in calendar features
+  - "2016-01-23"               # blizzard
+  - "2016-01-24"               # blizzard
+  - "2016-01-25"               # blizzard aftermath
+
+forecast:
+  lookback: 12                 # 12 x 30 min = 6 h
+  horizon: 4                   # predict t+1 .. t+4 (30 .. 120 min)
+
+xgb:
+  n_estimators: 2000
+  learning_rate: 0.05
+  max_depth: 8
+  min_child_weight: 5
+  subsample: 0.8
+  colsample_bytree: 0.8
+  objective: "reg:squarederror"
+  early_stopping_rounds: 50
+  tree_method: hist
+
+cnn_lstm:
+  conv_channels: [32, 64]
+  embed_dim: 256
+  lstm_hidden: 128
+  lstm_layers: 2
+  dropout: 0.2
+  batch_size: 64
+  epochs: 60
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 8
+  optimizer: adamw
+
+lstm:
+  lstm_hidden: 128
+  lstm_layers: 2
+  dropout: 0.2
+  batch_size: 64
+  epochs: 60
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 8
+  optimizer: adamw
+
+hybrid:
+  residual_val_holdout_days: 7  # last days of val used for early stopping of residual XGB
+
+evaluation:
+  mape_min_actual: 5            # MAPE only where actual >= this

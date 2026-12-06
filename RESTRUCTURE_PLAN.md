@@ -276,13 +276,14 @@ Each phase ends with a checkpoint that produces something you can show the super
 - [x] Remove off-topic files/folders; archive old notebook and results in `legacy/` (done together with this plan, see §9)
 - [x] Move `NYC.csv` → `data/raw/NYC.csv`
 - [x] `git init`, `.gitignore` (data/, artifacts/, legacy/results/, .venv/, node_modules/), pushed to `main`
-- [ ] virtual env, `requirements.txt`
-- [ ] Create the package skeleton from §2 and `configs/config.yaml`
+- [x] virtual env, `requirements.txt`
+- [x] Create the package skeleton from §2 and `configs/config.yaml`
 
 ### Phase 1: Data pipeline
-- [ ] `load.py`, `clean.py` (fix P1), cleaning report
-- [ ] `grid.py`, `aggregate.py`, `split.py`
-- [ ] tests: tensor sum = trips in grid; splits do not overlap; hour profile has its minimum at 04–05h
+- [x] `load.py`, `clean.py` (fix P1), cleaning report
+- [x] `grid.py`, `aggregate.py`, `split.py`
+- [x] tests: tensor sum = trips in grid; splits do not overlap; hour profile has its minimum at 04–05h
+- Result: 1,420,396 clean trips (2.6% removed); 93.7% of pickups inside the grid; 36/100 active cells hold 95.6% of grid pickups
 - ✅ Checkpoint: `python scripts/prepare_data.py` produces `data/processed/*`
 
 ### Phase 2: Data analysis (EDA + hotspots)
