@@ -11,7 +11,36 @@ See [RESTRUCTURE_PLAN.md](RESTRUCTURE_PLAN.md) for the design decisions and the 
 ## Results (test set: June 2016)
 
 <!-- RESULTS:START -->
-Run the pipeline below; `python scripts/evaluate.py` prints the table.
+1,437 forecast origins × 36 active cells × 4 horizons (30–120 min); unit = pickups per cell per 30 min
+(mean ≈ 3.9). Nothing was tuned on the test month.
+
+| Model | MAE | RMSE | WAPE % | MAPE % (y ≥ 5) | R² | Train (s, CPU) |
+|---|---|---|---|---|---|---|
+| Naive (last value) | 2.212 | 3.185 | 56.6 | 43.0 | 0.371 | – |
+| Seasonal naive (1 day) | 2.185 | 3.189 | 55.9 | 41.9 | 0.369 | – |
+| Seasonal naive (1 week) | 2.041 | 2.954 | 52.2 | 40.1 | 0.459 | – |
+| Historical average | 1.558 | 2.194 | 39.8 | 29.4 | 0.702 | – |
+| XGBoost | 1.554 | 2.183 | 39.7 | 29.1 | 0.704 | 129 |
+| LSTM (no CNN, ablation) | 1.507 | 2.122 | 38.5 | 28.2 | 0.721 | 114 |
+| CNN-LSTM | 1.516 | 2.131 | 38.8 | 28.2 | 0.718 | 669 |
+| Hybrid H1: weighted ensemble | 1.513 | 2.125 | 38.7 | 28.2 | 0.720 | 808 |
+| **Hybrid H2: CNN-LSTM + XGBoost residual** | **1.491** | **2.100** | **38.1** | **27.8** | **0.727** | 808 |
+
+- **Best model: H2**, i.e. CNN-LSTM corrected by an XGBoost model of its residuals (trained on out-of-sample May
+  predictions). It beats every single model at every horizon (MAE 1.487 / 1.491 / 1.492 / 1.496 for 30 / 60 / 90 / 120 min).
+- **Poisson noise floor ≈ 1.419**: even a model that knew the true demand rate would score about this MAE, because counts
+  of ~4 trips per cell are random. H2 closes 48% of the gap between the historical average and that floor.
+- **Significance** (Diebold–Mariano on per-origin absolute errors, Newey–West variance with a 1-day window,
+  `artifacts/metrics/comparison_dm_test.csv`): H2 is better than every other model (p < 10⁻⁶ in each pair); all deep
+  and hybrid models beat XGBoost and the historical average (p < 10⁻⁴); **XGBoost alone is not significantly better
+  than the historical average** (p = 0.16).
+- **CNN ablation:** an LSTM with the same inputs but no convolution is slightly better than the CNN-LSTM on test
+  (1.507 vs 1.516, p = 0.0001) and tied on validation (1.527 vs 1.531). At this grid size the spatial convolution
+  adds no accuracy; the gain comes from combining the deep model with XGBoost.
+- Optimizers for the CNN-LSTM (same 20-epoch budget, validation MAE): AdamW 1.535 · Adam 1.538 · RAdam 1.548 ·
+  SGD + momentum 1.681, so AdamW is the default (`scripts/compare_optimizers.py`).
+- XGBoost's most important features: historical average for the target slot, same slot last week, the latest count,
+  night / special-day flags.
 <!-- RESULTS:END -->
 
 ## 1. Setup
@@ -80,7 +109,7 @@ src/taxi_demand/
   evaluation/                protocol (origins, Forecast), metrics, evaluate, plots
   inference/predictor.py     live forecasting for the app
 scripts/                     CLI entry points (see Pipeline)
-notebooks/                   01_eda, 02_spatial_hotspots (analysis only, call src/)
+notebooks/                   01_eda, 02_spatial_hotspots, 03_results_analysis (call src/)
 app/backend/                 FastAPI + Postman collection
 app/frontend/                React + Vite + Leaflet + Recharts
 tests/                       pytest

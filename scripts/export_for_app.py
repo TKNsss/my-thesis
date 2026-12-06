@@ -62,7 +62,8 @@ def main() -> None:
 
     # ---- metrics -------------------------------------------------------------
     metrics = {k: records(pd.read_csv(M / f"comparison_{k}.csv"))
-               for k in ("overall", "by_horizon", "by_hour", "by_cell", "by_daytype", "noise_floor")}
+               for k in ("overall", "by_horizon", "by_hour", "by_cell", "by_daytype", "noise_floor", "dm_test")
+               if (M / f"comparison_{k}.csv").exists()}
     if (M / "xgb_feature_importance.csv").exists():
         metrics["feature_importance"] = records(pd.read_csv(M / "xgb_feature_importance.csv").head(20))
     metrics["learning_curves"] = {m: json.loads((M / f"{m}_history.json").read_text())

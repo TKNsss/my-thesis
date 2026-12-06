@@ -104,6 +104,29 @@ export default function Comparison({ meta, metrics }) {
         </Card>
       </div>
 
+      {metrics.dm_test?.length > 0 && (
+        <Card title="Kiểm định ý nghĩa thống kê Diebold–Mariano (MAE)"
+              subtitle="So sánh từng cặp mô hình trên cùng các thời điểm dự báo của tháng 6; phương sai Newey–West với cửa sổ 1 ngày. p < 0.05: chênh lệch có ý nghĩa.">
+          <table className="table">
+            <thead><tr><th>Mô hình A</th><th>Mô hình B</th><th>MAE A − B</th><th>Thống kê DM</th><th>p-value</th><th>Kết luận</th></tr></thead>
+            <tbody>
+              {metrics.dm_test.map((r) => {
+                const sig = r.p_value < 0.05;
+                const better = r.MAE_a_minus_b < 0 ? r.model_a : r.model_b;
+                return (
+                  <tr key={`${r.model_a}-${r.model_b}`}>
+                    <td>{label(r.model_a)}</td><td>{label(r.model_b)}</td>
+                    <td>{fmt(r.MAE_a_minus_b, 4)}</td><td>{fmt(r.DM_stat, 2)}</td>
+                    <td>{r.p_value < 1e-4 ? "< 0.0001" : fmt(r.p_value, 4)}</td>
+                    <td>{sig ? <b>{label(better)} tốt hơn</b> : "không khác biệt có ý nghĩa"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Card>
+      )}
+
       {Object.keys(lc).length > 0 && (
         <div className="grid2">
           {Object.entries(lc).map(([m, h]) => (
@@ -126,7 +149,7 @@ export default function Comparison({ meta, metrics }) {
       )}
 
       {metrics.optimizer_comparison && (
-        <Card title="So sánh bộ tối ưu cho CNN-LSTM (tập validation)">
+        <Card title="So sánh bộ tối ưu cho CNN-LSTM (tập validation)" subtitle="Cùng ngân sách 20 epoch cho mỗi bộ tối ưu; mô hình chính dùng AdamW (tối đa 60 epoch, dừng sớm)">
           <table className="table">
             <thead><tr><th>Optimizer</th><th>MAE val</th><th>Epoch tốt nhất</th><th>Thời gian (s)</th></tr></thead>
             <tbody>

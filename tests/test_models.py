@@ -75,3 +75,13 @@ def test_tabular_has_no_future_leakage(toy):
 def test_targets_shape(toy):
     o, cells = split_origins(toy, "test", H), toy.active_cells
     assert targets(toy, o, H, cells).shape == (len(o), H, len(cells))
+
+
+def test_diebold_mariano_detects_only_real_differences():
+    from taxi_demand.evaluation.evaluate import diebold_mariano
+    rng = np.random.default_rng(0)
+    a = np.abs(rng.normal(size=(1000, 4, 10)))
+    _, _, p_same = diebold_mariano(a, np.abs(rng.normal(size=a.shape)))
+    diff, stat, p_diff = diebold_mariano(a, 0.9 * a)
+    assert p_same > 0.05
+    assert diff > 0 and stat > 0 and p_diff < 1e-6

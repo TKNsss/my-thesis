@@ -219,22 +219,23 @@ Two variants, both trained only on **out-of-sample** CNN-LSTM predictions (fixes
 - Metrics in **trip counts** (P2): **MAE, RMSE, WAPE** (= Σ|y−ŷ| / Σy, robust to zeros), **MAPE only where y ≥ 5** (state the threshold), R².
 - Breakdowns: per horizon (30/60/90/120 min), per cell (error map), by hour of day, weekday vs weekend, peak vs off-peak, holidays.
 - Cost: training time and inference latency per model (also relevant for the software chapter).
-- Optional significance test: Diebold–Mariano between the hybrid and the best single model.
+- Significance test: Diebold–Mariano for every pair of main models (`comparison_dm_test.csv`; Newey–West variance, 1-day window). Done: H2 beats every model (p < 1e-6); XGBoost vs historical average is not significant (p = 0.16); LSTM beats CNN-LSTM (p = 0.0001).
 - Outputs:
   - `artifacts/metrics/comparison_overall.csv` (main thesis table)
   - `comparison_by_horizon.csv`, `per_cell.csv`
   - figures: actual vs predicted for top cells, error maps, learning curves, feature importance
 
-Expected main table (to be filled by the pipeline):
+Main table (test = June 2016, filled by the pipeline; Poisson noise floor ≈ 1.419):
 
 | Model | MAE | RMSE | WAPE | MAPE (y≥5) | Train time |
 |---|---|---|---|---|---|
-| Naive / Seasonal naive / HA | | | | | |
-| LSTM (ablation) | | | | | |
-| XGBoost | | | | | |
-| CNN-LSTM | | | | | |
-| Hybrid H1 (ensemble) | | | | | |
-| **Hybrid H2 (residual)** | | | | | |
+| Naive / Seasonal naive (day) / (week) | 2.212 / 2.185 / 2.041 | 3.185 / 3.189 / 2.954 | 56.6 / 55.9 / 52.2% | 43.0 / 41.9 / 40.1% | – |
+| Historical average | 1.558 | 2.194 | 39.8% | 29.4% | – |
+| LSTM (ablation) | 1.507 | 2.122 | 38.5% | 28.2% | 114 s |
+| XGBoost | 1.554 | 2.183 | 39.7% | 29.1% | 129 s |
+| CNN-LSTM | 1.516 | 2.131 | 38.8% | 28.2% | 669 s |
+| Hybrid H1 (ensemble) | 1.513 | 2.125 | 38.7% | 28.2% | 808 s |
+| **Hybrid H2 (residual)** | **1.491** | **2.100** | **38.1%** | **27.8%** | 808 s |
 
 ---
 
@@ -300,7 +301,7 @@ Each phase ends with a checkpoint that produces something you can show the super
 
 ### Phase 4: CNN-LSTM (+ LSTM ablation)
 - [x] `features/sequences.py`, `training/trainer.py`, `models/cnn_lstm.py`, `models/lstm.py`
-- [x] optimizer comparison script (`scripts/compare_optimizers.py`)
+- [x] optimizer comparison script (`scripts/compare_optimizers.py`): AdamW 1.535 · Adam 1.538 · RAdam 1.548 · SGD-m 1.681 val MAE (20-epoch budget)
 - ✅ Checkpoint: CNN-LSTM vs XGBoost vs baselines on test (CNN-LSTM test MAE 1.516 vs XGBoost 1.554)
 - Note: trained on CPU (~1 min/epoch) because the NVIDIA driver only supports CUDA 11.2; updating the driver enables the GPU build
 
@@ -316,8 +317,9 @@ Each phase ends with a checkpoint that produces something you can show the super
 - ✅ Checkpoint: demo-ready app (`uvicorn` + `npm run dev`), screenshots for the thesis
 
 ### Phase 7: Finalize
-- [ ] README (install, run pipeline, run app), reproducibility check from a clean environment
-- [ ] Delete `legacy/` once everything has been ported and reproduced
+- [x] README (install, run pipeline, run app, results), notebook `03_results_analysis`
+- [x] Reproducibility check from a fresh clone: data tensor, grid, KMeans clusters bit-identical; baselines and XGBoost reproduce the same test metrics
+- [ ] Delete `legacy/` once everything has been ported and reproduced (left to the author)
 
 ---
 
