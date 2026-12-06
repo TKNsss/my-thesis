@@ -293,8 +293,9 @@ Each phase ends with a checkpoint that produces something you can show the super
 - ✅ Checkpoint: figures for the thesis data chapter
 
 ### Phase 3: Baselines + XGBoost
-- [ ] `metrics.py`, `evaluate.py` first, so every model is scored the same way
-- [ ] baselines, then `features/tabular.py` + `models/xgb.py` with early stopping, then feature importance/SHAP
+- [x] `metrics.py`, `evaluate.py` first, so every model is scored the same way
+- [x] baselines, then `features/tabular.py` + `models/xgb.py` with early stopping, then feature importance (gain)
+- Finding: Poisson noise floor ≈ 1.48 MAE (mean ≈ 4 trips/cell/slot). Historical average 1.558 → tuned XGBoost (Poisson objective) 1.554 on test; most of the remaining error is irreducible count noise
 - ✅ Checkpoint: first rows of the comparison table
 
 ### Phase 4: CNN-LSTM (+ LSTM ablation)

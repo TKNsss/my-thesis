@@ -45,15 +45,16 @@ forecast:
   lookback: 12                 # 12 x 30 min = 6 h
   horizon: 4                   # predict t+1 .. t+4 (30 .. 120 min)
 
-xgb:
-  n_estimators: 2000
-  learning_rate: 0.05
+xgb:                           # tuned on val (h=1): Poisson objective suits count data
+  n_estimators: 4000
+  learning_rate: 0.02
   max_depth: 8
-  min_child_weight: 5
+  min_child_weight: 200
   subsample: 0.8
   colsample_bytree: 0.8
-  objective: "reg:squarederror"
-  early_stopping_rounds: 50
+  objective: "count:poisson"
+  eval_metric: mae               # early stopping metric
+  early_stopping_rounds: 100
   tree_method: hist
 
 cnn_lstm:
@@ -68,6 +69,7 @@ cnn_lstm:
   weight_decay: 0.0001
   patience: 8
   optimizer: adamw
+  loss: poisson                # Poisson NLL on counts (masked to active cells)
 
 lstm:
   lstm_hidden: 128
@@ -79,6 +81,7 @@ lstm:
   weight_decay: 0.0001
   patience: 8
   optimizer: adamw
+  loss: poisson                # Poisson NLL on counts (masked to active cells)
 
 hybrid:
   residual_val_holdout_days: 7  # last days of val used for early stopping of residual XGB
