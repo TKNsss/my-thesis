@@ -310,8 +310,9 @@ Each phase ends with a checkpoint that produces something you can show the super
 - ✅ Checkpoint: complete comparison table + breakdowns + figures
 
 ### Phase 6: Web application
-- [ ] `inference/predictor.py`, `scripts/export_for_app.py`
-- [ ] FastAPI backend (+ Postman collection), React frontend pages 1–6
+- [x] `inference/predictor.py`, `scripts/export_for_app.py`
+- [x] FastAPI backend (+ Postman collection), React frontend pages 1–6
+- Result: 5 tabs (cell detail opens from the map page); live inference warm latency ≈ 12 ms (CNN-LSTM), 70 ms (XGBoost), 170 ms (H2) on CPU; API tests + Postman collection pass
 - ✅ Checkpoint: demo-ready app (`uvicorn` + `npm run dev`), screenshots for the thesis
 
 ### Phase 7: Finalize

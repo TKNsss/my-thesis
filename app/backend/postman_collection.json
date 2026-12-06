@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "NYC Taxi Demand Forecasting API",
+    "description": "Smoke tests for the DATN web-app backend. Run: postman collection run app/backend/postman_collection.json (backend on :8000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ] } }]
+    },
+    {
+      "name": "Meta",
+      "request": { "method": "GET", "url": "{{base}}/api/meta" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const m = pm.response.json();",
+        "pm.test('100 grid cells', () => pm.expect(m.geojson.features.length).to.eql(100));",
+        "pm.test('has models', () => pm.expect(m.models.length).to.be.above(3));"
+      ] } }]
+    },
+    {
+      "name": "Metrics",
+      "request": { "method": "GET", "url": "{{base}}/api/metrics" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('overall table', () => pm.expect(pm.response.json().overall.length).to.be.above(3));"
+      ] } }]
+    },
+    {
+      "name": "Demand snapshot",
+      "request": { "method": "GET", "url": "{{base}}/api/demand?model=xgboost&h=1&ts=2016-06-15 17:00" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const r = pm.response.json();",
+        "pm.test('origin resolved', () => pm.expect(r.origin).to.include('2016-06-15 17:00'));",
+        "pm.test('non-negative predictions', () => r.cells.forEach(c => pm.expect(c.pred).to.be.at.least(0)));"
+      ] } }]
+    },
+    {
+      "name": "Cell series",
+      "request": { "method": "GET", "url": "{{base}}/api/cells/55/series?models=xgboost,hist_avg&h=1&days=2" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('96 slots', () => pm.expect(pm.response.json().actual.length).to.eql(96));"
+      ] } }]
+    },
+    {
+      "name": "Unknown model -> 404",
+      "request": { "method": "GET", "url": "{{base}}/api/demand?model=unknown" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('404', () => pm.response.to.have.status(404));"
+      ] } }]
+    },
+    {
+      "name": "Live forecast",
+      "request": {
+        "method": "POST", "url": "{{base}}/api/forecast",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"ts\": \"2016-06-17 17:00\", \"model\": \"xgboost\", \"top_n\": 5}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const r = pm.response.json();",
+        "pm.test('4 horizons', () => pm.expect(r.pred.length).to.eql(4));",
+        "pm.test('top 5 cells', () => pm.expect(r.top_cells.length).to.eql(5));",
+        "pm.test('latency reported', () => pm.expect(r.latency_ms).to.be.a('number'));"
+      ] } }]
+    }
+  ]
+}
