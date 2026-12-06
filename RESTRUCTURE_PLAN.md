@@ -287,8 +287,9 @@ Each phase ends with a checkpoint that produces something you can show the super
 - ✅ Checkpoint: `python scripts/prepare_data.py` produces `data/processed/*`
 
 ### Phase 2: Data analysis (EDA + hotspots)
-- [ ] `analysis/eda.py`, `notebooks/01_eda.ipynb`: temporal patterns, anomalies, distributions, cleaning before/after
-- [ ] `analysis/clustering.py`, `notebooks/02_spatial_hotspots.ipynb`: KMeans hotspots (port of the grid search with silhouette and Davies–Bouldin)
+- [x] `analysis/eda.py`, `notebooks/01_eda.ipynb`: temporal patterns, anomalies, distributions, cleaning before/after
+- [x] `analysis/clustering.py`, `notebooks/02_spatial_hotspots.ipynb`: KMeans hotspots (port of the grid search with silhouette and Davies–Bouldin)
+- Run: `python scripts/run_analysis.py` → `artifacts/analysis/*.csv|json`, `artifacts/figures/eda/*.png`. Chosen K = 16 (best silhouette 0.413 with centres ≥ 1 km apart)
 - ✅ Checkpoint: figures for the thesis data chapter
 
 ### Phase 3: Baselines + XGBoost
