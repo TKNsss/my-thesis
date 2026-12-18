@@ -46,7 +46,7 @@ export default function App() {
         </nav>
       </header>
       <main>{meta && metrics ? <Page meta={meta} metrics={metrics} goto={setTab} /> : <Loading error={error} />}</main>
-      <footer>Đồ án tốt nghiệp · Ứng dụng XGBoost và CNN-LSTM dự báo nhu cầu taxi · Dữ liệu: Kaggle NYC Taxi Trip Duration</footer>
+      <footer>Ứng dụng XGBoost và CNN-LSTM dự báo nhu cầu taxi · Dữ liệu: Kaggle NYC Taxi Trip Duration</footer>
     </div>
   );
 }
