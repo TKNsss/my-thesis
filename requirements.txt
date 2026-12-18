@@ -3,6 +3,7 @@ numpy>=2.0
 pandas>=2.2
 pyarrow>=15
 scikit-learn>=1.5
+scipy>=1.13
 xgboost>=2.1
 holidays>=0.50
 PyYAML>=6.0

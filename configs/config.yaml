@@ -88,3 +88,12 @@ hybrid:
 
 evaluation:
   mape_min_actual: 5            # MAPE only where actual >= this
+
+simulation:                     # taxi fleet simulator (scripts/build_simulation.py, run_simulation.py)
+  fleet_size: 120               # ~1% of the NYC yellow fleet, like the ~1% sample of trips
+  max_wait_min: 10              # a replayed customer gives up after this
+  boarding_s: 45
+  dropoff_s: 30
+  dispatch_every_s: 10          # customers and vacant taxis are matched in batches
+  reposition_every_s: 300       # vacant taxis are sent to cells with a forecast shortage
+  reposition_max_min: 12        # longest empty drive allowed for repositioning

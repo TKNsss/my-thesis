@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from app.backend import simulation
 from taxi_demand.config import load_config
 
 CFG = load_config()
@@ -197,6 +198,9 @@ def forecast(req: ForecastRequest):
                          "actual_next_2h": int(np.array(res["actual"])[:, j].sum())} for j in order]
     res["model"] = req.model
     return res
+
+
+app.include_router(simulation.router)
 
 
 # ---- serve the built React app (npm run build) ---------------------------------

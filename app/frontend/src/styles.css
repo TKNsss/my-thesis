@@ -74,3 +74,29 @@ button:disabled { opacity: .6; cursor: wait; }
 .note { background: #f3f7fc; border-left: 3px solid var(--accent2); padding: 8px 12px; font-size: 13px; margin: 8px 0 12px; }
 .loading { padding: 60px; text-align: center; color: var(--muted); }
 .error { color: #b00020; }
+
+/* simulation page */
+.sim-layout { grid-template-columns: minmax(0, 1fr) 350px; }
+@media (max-width: 1000px) { .sim-layout { grid-template-columns: minmax(0, 1fr); } }
+.sim-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sim-clock { margin-left: auto; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim-progress { width: 100%; height: 6px; margin: 10px 0; accent-color: var(--accent); }
+.sim-map { border-radius: 8px; border: 1px solid var(--line); z-index: 0; }
+.sim-map.picking, .sim-map.picking .leaflet-interactive { cursor: crosshair; }
+.sim-canvas { pointer-events: none; z-index: 500; }
+.sim-tiles { filter: grayscale(.75) brightness(1.06); }
+.legend-item i.round { border-radius: 50%; width: 12px; }
+.field.range { width: 175px; }
+.field.range input { accent-color: var(--accent); margin: 6px 0; }
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.btn-row.tight { margin-top: 0; }
+button.on { border-color: var(--accent); color: var(--accent); background: #fdf1f1; }
+button.wide { width: 100%; }
+button.link { border: 0; background: none; color: var(--accent2); padding: 0; white-space: nowrap; }
+.coords { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+input[type="number"] { width: 100%; padding: 6px 8px; border: 1px solid #cfd6de; border-radius: 6px; font-size: 13px; }
+.signals { list-style: none; margin: 0; padding: 0; height: 250px; overflow-y: auto; font-size: 12.5px; }
+.signals li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.signals i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.signals time { color: var(--muted); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.scroll-x { overflow-x: auto; }

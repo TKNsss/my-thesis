@@ -6,6 +6,7 @@ import Analysis from "./pages/Analysis.jsx";
 import DemandMap from "./pages/DemandMap.jsx";
 import Comparison from "./pages/Comparison.jsx";
 import Forecast from "./pages/Forecast.jsx";
+import Simulation from "./pages/Simulation.jsx";
 
 const TABS = [
   { id: "overview", label: "Tổng quan", el: Overview },
@@ -13,6 +14,7 @@ const TABS = [
   { id: "map", label: "Bản đồ nhu cầu", el: DemandMap },
   { id: "compare", label: "So sánh mô hình", el: Comparison },
   { id: "forecast", label: "Dự báo", el: Forecast },
+  { id: "simulation", label: "Mô phỏng", el: Simulation },
 ];
 
 export default function App() {
